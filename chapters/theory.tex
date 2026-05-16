@@ -1,0 +1,179 @@
+\subsection{Классификация численных методов}
+
+Численные методы решения ОДУ делятся на:
+\begin{itemize}
+    \item \textbf{Одношаговые} (Эйлер, Рунге-Кутта) --- используют информацию только в текущей точке.
+    \item \textbf{Многошаговые} (Адамса, Милна) --- используют несколько предыдущих точек.
+    \item \textbf{Явные} --- значение $y_{n+1}$ выражается явно через известные величины.
+    \item \textbf{Неявные} --- требуют решения уравнения на каждом шаге.
+\end{itemize}
+
+\subsection{Постановка задачи Коши}
+
+Рассмотрим задачу Коши для обыкновенного дифференциального уравнения первого порядка:
+
+\begin{equation}
+    \frac{dy}{dx} = f(x, y), \quad y(x_0) = y_0
+    \label{eq:cauchy_problem}
+\end{equation}
+
+Функция \mintinline{python}{f(x, y)} предполагается достаточно гладкой. Численное решение заключается в построении приближённой сеточной функции $y_n \approx y(x_n)$ при $x_n = x_0 + n \cdot \texttt{h}$, где \texttt{h} --- шаг интегрирования.
+
+\subsection{Метод Эйлера (Рунге-Кутта 1-го порядка)}
+
+Разложение в ряд Тейлора:
+
+\begin{equation}
+    y(x + \texttt{h}) = y(x) + \texttt{h} y'(x) + \frac{\texttt{h}^2}{2} y''(x) + O(\texttt{h}^3)
+    \label{eq:taylor}
+\end{equation}
+
+Удерживая только линейный член, получаем \textbf{явный метод Эйлера}:
+
+\begin{equation}
+    y_{n+1} = y_n + \texttt{h} \cdot f(x_n, y_n)
+    \label{eq:euler}
+\end{equation}
+
+Погрешность на шаге (локальная): $O(\texttt{h}^2)$, глобальная: $O(\texttt{h})$. Метод имеет \textbf{первый порядок точности}.
+
+\subsection{Методы Рунге-Кутты 2-го порядка}
+
+Общая схема для $p=2$:
+
+\begin{equation}
+    \begin{cases}
+        k_1 = f(x_n, y_n) \\
+        k_2 = f(x_n + \alpha \texttt{h}, y_n + \alpha \texttt{h} k_1) \\
+        y_{n+1} = y_n + \texttt{h}\left[(1 - \frac{1}{2\alpha})k_1 + \frac{1}{2\alpha}k_2\right]
+    \end{cases}
+    \label{eq:rk2}
+\end{equation}
+
+При $\alpha = 1/2$ получаем метод \textbf{Эйлера-Коши} (исправленный метод Эйлера). При $\alpha = 1$ --- метод \textbf{Хойна}.
+
+\subsection{Метод Рунге-Кутты 4-го порядка (RK4)}
+
+Самый популярный метод:
+
+\begin{equation}
+    \begin{cases}
+        k_1 = f(x_n, y_n) \\
+        k_2 = f(x_n + \frac{\texttt{h}}{2}, y_n + \frac{\texttt{h}}{2}k_1) \\
+        k_3 = f(x_n + \frac{\texttt{h}}{2}, y_n + \frac{\texttt{h}}{2}k_2) \\
+        k_4 = f(x_n + \texttt{h}, y_n + \texttt{h} k_3) \\
+        y_{n+1} = y_n + \frac{\texttt{h}}{6}(k_1 + 2k_2 + 2k_3 + k_4)
+    \end{cases}
+    \label{eq:rk4}
+\end{equation}
+
+Локальная погрешность: $O(\texttt{h}^5)$, глобальная: $O(\texttt{h}^4)$ --- \textbf{четвёртый порядок точности}.
+
+\subsection{Устойчивость и сходимость}
+
+Для оценки устойчивости применяют \textbf{тестовое уравнение} Далквиста:
+
+\begin{equation}
+    y' = \lambda y, \quad \lambda \in \mathbb{C}
+    \label{eq:dahlquist}
+\end{equation}
+
+Для метода Эйлера: $y_{n+1} = (1 + \lambda \texttt{h}) y_n$, область устойчивости: $|1 + \lambda \texttt{h}| \le 1$. Для метода RK4: $y_{n+1} = \left(1 + \lambda \texttt{h} + \frac{(\lambda \texttt{h})^2}{2} + \frac{(\lambda \texttt{h})^3}{6} + \frac{(\lambda \texttt{h})^4}{24}\right) y_n$.
+
+Область устойчивости RK4 значительно больше, что позволяет решать жёсткие задачи с большим шагом.
+
+\subsection{Метод Рунге-Кутты-Фельберга (RKF45)}
+
+Метод с автоматическим выбором шага. Вычисляются два приближения (4-го и 5-го порядка), их разность используется для оценки погрешности и адаптации шага \texttt{h}:
+
+\begin{equation}
+    \texttt{h}_{\text{new}} = \texttt{h} \cdot \left(\frac{\varepsilon}{|y_{n+1}^{(5)} - y_{n+1}^{(4)}|}\right)^{1/5}
+    \label{eq:adaptive}
+\end{equation}
+
+где $\varepsilon$ --- заданная допустимая погрешность.
+
+\newpage
+
+\begin{table}[H]
+    \centering
+    \caption{Сравнение методов}
+    \label{tab:comparison}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Метод} & \textbf{Порядок} & \textbf{Вычислений \mintinline{python}{f} на шаг} & \textbf{Погрешность} \\
+        \hline
+        Эйлера (явный) & 1 & 1 & $O(\texttt{h})$ \\
+        Рунге-Кутта 2 & 2 & 2 & $O(\texttt{h}^2)$ \\
+        Рунге-Кутта 4 & 4 & 4 & $O(\texttt{h}^4)$ \\
+        Рунге-Кутта-Фельберг & 4/5 & 6 & адаптивная \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Вывод формул Рунге-Кутты 4-го порядка}
+
+Вывод коэффициентов метода Рунге-Кутты 4-го порядка основан на разложении в ряд Тейлора и методе неопределённых коэффициентов \cite{butcher2016runge}.
+
+Пусть искомое приближение имеет вид:
+\begin{equation}
+y_{n+1} = y_n + \texttt{h} \sum_{i=1}^{4} b_i k_i
+\end{equation}
+
+Разлагая точное решение $y(x_{n+1})$ и приближение $y_{n+1}$ в ряды Тейлора до $\texttt{h}^4$ и приравнивая коэффициенты, получаем классическое решение:
+\begin{equation}
+b_1 = \frac{1}{6}, \quad b_2 = \frac{1}{3}, \quad b_3 = \frac{1}{3}, \quad b_4 = \frac{1}{6}
+\end{equation}
+
+\subsection{Оценка погрешности и контроль шага}
+
+Для оценки погрешности используется метод Рунге (двойного просчёта) \cite{runge1895}:
+\begin{equation}
+\Delta = \frac{|y_{n+1}^{(\texttt{h})} - y_{n+1}^{(2\texttt{h})}|}{2^p - 1}
+\end{equation}
+где $p$ --- порядок метода. Для RK4 ($p=4$):
+\begin{equation}
+\Delta = \frac{|y_{n+1}^{(\texttt{h})} - y_{n+1}^{(2\texttt{h})}|}{15}
+\end{equation}
+
+\subsection{Решение систем обыкновенных дифференциальных уравнений}
+
+Метод Рунге-Кутты естественным образом обобщается на системы ОДУ. Рассмотрим систему:
+\begin{equation}
+\begin{cases}
+\frac{dy}{dx} = f(x, y, z) \\
+\frac{dz}{dx} = g(x, y, z)
+\end{cases}
+\end{equation}
+с начальными условиями $y(x_0) = y_0$, $z(x_0) = z_0$.
+
+\subsection{Сравнение с аналитическими решениями}
+
+Для проверки точности численных методов используются тестовые задачи:
+
+\textbf{Задача 1.} $y' = y$, $y(0)=1$, решение $y(x)=e^x$.
+
+\textbf{Задача 2.} $y' = -2xy$, $y(0)=1$, решение $y(x)=e^{-x^2}$.
+
+\textbf{Задача 3 (система).} Уравнение гармонического осциллятора:
+\begin{equation}
+\frac{d^2y}{dt^2} + y = 0, \quad y(0)=1, \quad y'(0)=0
+\end{equation}
+Решение: $y(t) = \cos t$.
+
+\subsection{Анализ устойчивости}
+
+Область устойчивости метода Эйлера --- круг радиуса 1 с центром в точке $-1$. Для RK4 функция устойчивости:
+\begin{equation}
+R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}
+\end{equation}
+Метод RK4 имеет значительно большую область устойчивости \cite{hairer1993solving}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/plot.png}
+    \caption{Области устойчивости методов}
+    \label{fig:stability}
+\end{figure}
+
+\newpage

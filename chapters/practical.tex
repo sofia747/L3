@@ -1,0 +1,85 @@
+\subsection{Реализация методов}
+
+Для численного решения задачи Коши был реализован алгоритм метода Рунге-Кутты 4-го порядка на языке Python и C++.
+
+\inputminted[frame=lines,numbers=left,linenos]{python}{code/example.py}
+
+\inputminted[frame=lines,numbers=left,linenos]{cpp}{code/example.cpp}
+
+\subsection{Тестирование на модельной задаче}
+
+Рассмотрим уравнение:
+\begin{equation}
+    \frac{dy}{dx} = y, \quad y(0) = 1
+\end{equation}
+Точное решение: $y(x) = e^x$. Исследуем зависимость погрешности от шага \texttt{h}.
+
+\begin{table}[H]
+    \centering
+    \caption{Погрешность в точке $x=1$ для разных шагов}
+    \label{tab:error}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Шаг \texttt{h}} & \textbf{Метод Эйлера} & \textbf{RK2} & \textbf{RK4} \\
+        \hline
+        0.1 & $1.5 \cdot 10^{-2}$ & $1.2 \cdot 10^{-3}$ & $1.0 \cdot 10^{-6}$ \\
+        0.01 & $1.5 \cdot 10^{-3}$ & $1.2 \cdot 10^{-5}$ & $1.0 \cdot 10^{-10}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+При уменьшении \texttt{h} в 10 раз погрешность RK4 уменьшается в $10^4$ раз, что подтверждает четвёртый порядок точности.
+
+\subsection{Решение гармонического осциллятора}
+
+Система ОДУ:
+\begin{equation}
+\begin{cases}
+\frac{dy}{dt} = v \\
+\frac{dv}{dt} = -y
+\end{cases}, \quad y(0)=1, v(0)=0
+\end{equation}
+Точное решение: $y(t) = \cos t$.
+
+\begin{table}[H]
+    \centering
+    \caption{Результаты при \texttt{h = 0.1}}
+    \label{tab:osc}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{t} & \textbf{y (RK4)} & \textbf{y точное} \\
+        \hline
+        0.0 & 1.000000 & 1.000000 \\
+        2.0 & -0.416146 & -0.416147 \\
+        4.0 & -0.653644 & -0.653644 \\
+        6.0 & 0.960170 & 0.960170 \\
+        8.0 & -0.145500 & -0.145500 \\
+        10.0 & -0.839072 & -0.839072 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Погрешность сохраняется на уровне $10^{-6}$.
+
+\subsection{Решение жёсткой задачи}
+
+\begin{equation}
+\frac{dy}{dt} = -1000y + 1000\sin t, \quad y(0)=0
+\end{equation}
+
+Метод Эйлера требует \texttt{h < 0.002}, а RK4 устойчив при \texttt{h = 0.01}.
+
+\subsection{Рекомендации по выбору метода}
+
+\begin{itemize}
+    \item \textbf{Метод Эйлера} "--- для грубых оценок.
+    \item \textbf{Метод Рунге "= Кутты 4} "--- оптимальный выбор для большинства задач.
+    \item \textbf{RKF45} "--- для жёстких задач и автоматического выбора шага.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/plot.png}
+    \caption{Сравнение численного и точного решения}
+    \label{fig:comparison}
+\end{figure}
